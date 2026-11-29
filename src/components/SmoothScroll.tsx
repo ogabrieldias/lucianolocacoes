@@ -9,9 +9,9 @@ type SmoothScrollProps = Readonly<{ children: React.ReactNode }>;
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({
       autoRaf: false,
       lerp: 0.08,
@@ -28,7 +28,13 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
 
+    // Sincroniza triggers após pin spacing do HeroSequence
+    const refreshId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
+      window.cancelAnimationFrame(refreshId);
       lenis.off("scroll", updateScrollTrigger);
       gsap.ticker.remove(updateLenis);
       lenis.destroy();
